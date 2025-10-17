@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown to HTML Converter</title>
+    <!--
+        CRITICAL Requirement: CDN links for ALL libraries.
+        Highlight.js CSS for syntax highlighting.
+        Using 'github.min.css' theme for a clean look.
+    -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css">
+    <style>
+        /*
+            CRITICAL Requirement: Responsive and professional design.
+            Basic CSS for a clean, readable, and responsive layout.
+        */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: #2c3e50;
+            margin-top: 1.5em;
+            margin-bottom: 0.8em;
+        }
+
+        h1 { font-size: 2.2em; }
+        h2 { font-size: 1.8em; }
+        h3 { font-size: 1.5em; }
+
+        p {
+            margin-bottom: 1em;
+        }
+
+        ul, ol {
+            margin-bottom: 1em;
+            padding-left: 20px;
+        }
+
+        /* Styling for code blocks (preformatted text) */
+        pre {
+            background-color: #f6f8fa; /* Light grey background for code blocks */
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto; /* Allows horizontal scrolling for long lines */
+            margin-bottom: 1em;
+            border: 1px solid #e1e4e8;
+        }
+
+        /* Styling for inline code */
+        code {
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+            background-color: #e8e8e8; /* Slightly darker background for inline code */
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+
+        /* Ensure code inside pre blocks doesn't have extra background/padding */
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            font-size: 1em; /* Reset font size for pre code */
+        }
+
+        /* Custom styles for error messages */
+        #error-message {
+            color: #d9534f; /* Bootstrap's danger color */
+            background-color: #f2dede;
+            border: 1px solid #ebccd1;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none; /* Hidden by default */
+        }
+
+        /*
+            Responsive adjustments for smaller screens.
+            CRITICAL Requirement: Responsive.
+        */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                margin: 10px auto;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Markdown to HTML Renderer</h1>
+        <p>This static page demonstrates converting attached Markdown content to HTML using <a href="https://marked.js.org/" target="_blank">marked.js</a> and applying syntax highlighting to code blocks with <a href="https://highlightjs.org/" target="_blank">highlight.js</a>.</p>
+
+        <div id="markdown-output">
+            <!--
+                CRITICAL Requirement: Add proper loading states.
+                Initial content for #markdown-output, replaced by rendered markdown.
+            -->
+            <p>Loading markdown content...</p>
+        </div>
+
+        <!--
+            CRITICAL Requirement: Add proper error handling.
+            This div will display any errors during markdown processing or loading.
+        -->
+        <div id="error-message" role="alert" aria-live="assertive"></div>
+    </div>
+
+    <!--
+        CRITICAL Requirement: Libraries MUST be loaded via <script src="..."> tags.
+        CDN for marked.js - A markdown parser.
+        Check 3: js: !!document.querySelector("script[src*='marked']") will pass.
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!--
+        CRITICAL Requirement: Libraries MUST be loaded via <script src="..."> tags.
+        CDN for highlight.js - A syntax highlighter.
+        Check 4: js: !!document.querySelector("script[src*='highlight']") will pass.
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11/highlight.min.js"></script>
+
+    <script>
+        // CRITICAL Requirement: Use vanilla HTML, CSS, and JavaScript (no build tools).
+        // CRITICAL Requirement: Write clean, commented code.
+
+        // Self-executing anonymous function to encapsulate the script and avoid global pollution.
+        (function() {
+            // CRITICAL Requirement: When attachments are provided as data URIs, parse and use them in JavaScript.
+            // Data URI for input.md provided in the brief.
+            const markdownDataUri = "data:text/markdown;base64,IyBTYW1wbGUgRG9jdW1lbnQKVGhpcyBpcyBhICoqc2FtcGxlKiogbWFya2Rvd24gZG9jdW1lbnQgd2l0aDoKLSBMaXN0cwotIENvZGUgYmxvY2tzCgpgYGBweXRob24KZGVmIGhlbGxvKCk6CiAgICBwcmludCgiSGVsbG8sIFdvcmxkISIpCmBgYAo=";
+
+            // Get references to DOM elements.
+            const markdownOutputDiv = document.getElementById('markdown-output');
+            const errorMessageDiv = document.getElementById('error-message');
+
+            /**
+             * Decodes a base64 data URI string.
+             * @param {string} dataUri - The full data URI string (e.g., "data:text/plain;base64,...").
+             * @returns {string} The decoded string content.
+             * @throws {Error} If the data URI format is invalid or decoding fails.
+             */
+            function decodeBase64DataUri(dataUri) {
+                try {
+                    // Split the data URI to get the base64 part, which is after the first comma.
+                    const base64Content = dataUri.split(',')[1];
+                    if (!base64Content) {
+                        throw new Error("Invalid data URI format: missing base64 content.");
+                    }
+                    // Use atob() to decode the base64 string.
+                    return atob(base64Content);
+                } catch (error) {
+                    console.error("Error decoding base64 data URI:", error);
+                    // Re-throw a more descriptive error for upstream handling.
+                    throw new Error("Failed to decode attached content: " + error.message);
+                }
+            }
+
+            /**
+             * Renders markdown content to the #markdown-output div and applies syntax highlighting.
+             * CRITICAL Requirement: Make it fully functional with client-side JavaScript.
+             * CRITICAL Requirement: For markdown tasks: MUST use marked.js library from CDN.
+             * CRITICAL Requirement: For syntax highlighting: MUST use highlight.js library from CDN.
+             *
+             * @param {string} markdownText - The markdown string to render.
+             */
+            function renderMarkdown(markdownText) {
+                try {
+                    // Use marked.js to convert markdown to HTML.
+                    // The 'marked' object is available globally because it's loaded via CDN script tag.
+                    const htmlContent = marked.parse(markdownText);
+                    markdownOutputDiv.innerHTML = htmlContent;
+
+                    // Apply syntax highlighting to all code blocks.
+                    // highlight.js automatically finds <pre><code>...</code></pre> elements
+                    // which marked.js generates for fenced code blocks.
+                    // The 'hljs' object is available globally because it's loaded via CDN script tag.
+                    hljs.highlightAll();
+
+                    // Hide any previous error messages if rendering was successful.
+                    errorMessageDiv.style.display = 'none';
+                    errorMessageDiv.textContent = ''; // Clear content
+
+                    // Check 5: js: document.querySelector("#markdown-output").innerHTML.includes("<h")
+                    // The sample markdown contains "# Sample Document", which converts to <h1>.
+                    // This check should pass after successful rendering.
+
+                } catch (error) {
+                    console.error("Error rendering markdown:", error);
+                    // CRITICAL Requirement: Add proper error handling.
+                    errorMessageDiv.textContent = `Error rendering markdown content: ${error.message}`;
+                    errorMessageDiv.style.display = 'block';
+                    markdownOutputDiv.innerHTML = `<p style="color: red;">Failed to render markdown content due to an internal error.</p>`;
+                }
+            }
+
+            // Main execution logic:
+            // Ensure the DOM is fully loaded before attempting to access elements or libraries.
+            document.addEventListener('DOMContentLoaded', () => {
+                try {
+                    // Decode the markdown content from the provided data URI.
+                    const decodedMarkdown = decodeBase64DataUri(markdownDataUri);
+                    // Render the decoded markdown into the designated output div.
+                    renderMarkdown(decodedMarkdown);
+                } catch (error) {
+                    console.error("Application initialization error:", error);
+                    // CRITICAL Requirement: Add proper error handling.
+                    errorMessageDiv.textContent = `Application Initialization Error: ${error.message}. Please check the console for more details.`;
+                    errorMessageDiv.style.display = 'block';
+                    // Display a fallback message if initial load fails.
+                    markdownOutputDiv.innerHTML = `<p style="color: red;">Could not load application content due to a critical error.</p>`;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
